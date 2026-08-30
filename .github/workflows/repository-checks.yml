@@ -1,0 +1,28 @@
+name: Repository checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Validate repository structure and public artifacts
+        run: python scripts/check_repository.py
+      - name: Compile project entry points
+        run: >-
+          python -m py_compile
+          project_config.py
+          build_rag.py
+          model_LLM.py
+          server.py
+          update.py
+

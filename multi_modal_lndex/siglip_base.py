@@ -1,4 +1,3 @@
-import json
 import logging
 from typing import Any, List
 
@@ -11,6 +10,7 @@ from PIL import Image
 import os
 
 from transformers import AutoModel, AutoProcessor
+from project_config import load_project_config
 logger = logging.getLogger(__name__)
 AVAILABLE_CLIP_MODELS = (
     "RN50",
@@ -23,9 +23,7 @@ AVAILABLE_CLIP_MODELS = (
     "ViT-L/14",
     "ViT-L/14@336px",
 )
-with open('config/config.json') as user_file:
-    config = user_file.read()
-config = json.loads(config)
+config = load_project_config()
 DEFAULT_CLIP_MODEL = config["vis_model_path"]
 class SiglipEmbedding(MultiModalEmbedding):
     """CLIP embedding models for encoding text and image for Multi-Modal purpose.

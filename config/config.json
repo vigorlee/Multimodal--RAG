@@ -1,0 +1,5 @@
+{
+  "vis_model_path": "google/siglip-so400m-patch14-384",
+  "embedding_model_path": "BAAI/bge-small-zh-v1.5",
+  "model_LLM_path": "openbmb/MiniCPM-V"
+}
