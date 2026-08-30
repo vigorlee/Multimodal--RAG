@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+config/config.local.json
+
+# Model weights and experiment outputs
+models/
+checkpoints/
+wandb/
+outputs/
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+
+# Runtime knowledge bases and caches
+qdrant_mm_db/
+storage/cache/
+storage/decompress/
+storage/knowledgebase/
+
+# Uploaded or generated archives
+*.zip
+

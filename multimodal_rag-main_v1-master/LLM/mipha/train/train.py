@@ -16,7 +16,7 @@
 
 import os
 
-os.environ["WANDB_API_KEY"] = 'd6e5b41560c076da37ebe634ad8dcf2a6f6f17d3'
+# Set WANDB_API_KEY in the environment only when online W&B logging is enabled.
 os.environ["WANDB_MODE"] = "offline"
 
 import copy
