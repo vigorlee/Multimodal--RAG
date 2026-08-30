@@ -17,7 +17,10 @@ from llama_index.core.schema import ImageNode
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 # Create a local Qdrant vector store
 import qdrant_client
+from project_config import load_project_config
 
+PROJECT_CONFIG = load_project_config()
+EMBEDDING_MODEL_PATH = PROJECT_CONFIG["embedding_model_path"]
 
 
 def retrieve(retriever_engine, query_str):
@@ -134,7 +137,7 @@ def get_retriever_engine_from_local():
         storage_context_json = StorageContext.from_defaults(vector_store=json_store
                                                             )
         service_context = ServiceContext.from_defaults(
-            embed_model=HuggingFaceEmbedding(r"E:\model\bge-small-zh-v1.5"), llm=None
+            embed_model=HuggingFaceEmbedding(EMBEDDING_MODEL_PATH), llm=None
         )
         index_json = VectorStoreIndex.from_vector_store(
             vector_store=json_store, storage_context=storage_context_json, service_context=service_context
@@ -163,16 +166,18 @@ def get_retriever_engine_from_local():
 
 
 def update_nodes(file_path, _answer, cli_json):
+    file_path = os.fspath(file_path)
     file_list = [file_path]
     client = cli_json["client"]
     index = cli_json["index"]
     try:
         documents = SimpleDirectoryReader(input_files=file_list).load_data()
         for item in range(len(documents)):
-            documents[item].metadata['file_name_img'] = file_path[0]
-            with open(file_path[0].replace(".jpg",".txt"), "r", encoding="utf-8") as f:
+            text_path = os.path.splitext(file_path)[0] + ".txt"
+            documents[item].metadata['file_name_img'] = file_path
+            with open(text_path, "w", encoding="utf-8") as f:
                 f.write(_answer)
-            documents[item].metadata['file_name_text'] = file_path[0].replace(".jpg",".txt")
+            documents[item].metadata['file_name_text'] = text_path
         parser = SentenceSplitter()
         nodes = parser.get_nodes_from_documents(documents)
         index.insert_nodes(nodes=nodes)
@@ -253,14 +258,14 @@ def get_retriever_engine(path, image_folder, text_folder):
         # create the pipeline with transformations
         pipeline = IngestionPipeline(
             transformations=[
-                HuggingFaceEmbedding(r"E:\model\bge-small-zh-v1.5"),
+                HuggingFaceEmbedding(EMBEDDING_MODEL_PATH),
             ]
         )
 
         # run the pipeline
         nodes = pipeline.run(documents=documents_)
         service_context = ServiceContext.from_defaults(
-            embed_model=HuggingFaceEmbedding(r"E:\model\bge-small-zh-v1.5"),llm=None
+            embed_model=HuggingFaceEmbedding(EMBEDDING_MODEL_PATH),llm=None
         )
         index_json = VectorStoreIndex(
             nodes=nodes, storage_context=storage_context_json, service_context=service_context

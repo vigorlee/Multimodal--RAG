@@ -1,8 +1,10 @@
 import os
 os.environ['KMP_DUPLICATE_LIB_OK']='True'
 
+import argparse
 import shutil
 import traceback
+from pathlib import Path
 
 import gradio as gr
 from gradio.components.chatbot import FileMessage
@@ -13,9 +15,17 @@ from build_rag import retrieve, get_retriever_engine, retrieve_image_to_image, g
 from PIL import Image
 import numpy as np
 import sys
-from model_LLM import OurLLM, MiniCPM, MobileVLM, LLaVAHD
+parser = argparse.ArgumentParser(description="Run the EMKG multimodal RAG demo.")
+parser.add_argument(
+    "backend",
+    choices=("MobileVLM", "MiniCPM", "LLaVA-HD"),
+    help="vision-language model backend",
+)
+args = parser.parse_args()
 
-model_name = sys.argv[1]
+from model_LLM import MiniCPM, MobileVLM, LLaVAHD
+
+model_name = args.backend
 if model_name == "MobileVLM":
     llm = MobileVLM()
 elif model_name == "MiniCPM":
@@ -100,15 +110,26 @@ def upload_img(file, _chatbot, _app_session):
     return _chatbot, _app_session
 
 def unzip(zip_file, output=None):
-    """解压zip文件"""
-    if not os.path.exists(output):
-        os.mkdir(output)
-    output = output or os.path.dirname(zip_file)  # 默认解压到当前目录同名文件夹中
+    """Extract a knowledge-base archive while rejecting unsafe paths."""
+    output = output or os.path.dirname(zip_file)
+    output_root = Path(output).resolve()
+    output_root.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zip_file, 'r') as zip_ref:
         for zip_info in zip_ref.infolist():
-            # 解决中文文件名乱码问题
-            zip_info.filename = zip_info.filename.encode('cp437').decode('gbk')
-            zip_ref.extract(zip_info, output)
+            try:
+                decoded_name = zip_info.filename.encode('cp437').decode('gbk')
+            except (UnicodeEncodeError, UnicodeDecodeError):
+                decoded_name = zip_info.filename
+
+            relative_path = Path(decoded_name)
+            destination = (output_root / relative_path).resolve()
+            if relative_path.is_absolute() or (
+                destination != output_root and output_root not in destination.parents
+            ):
+                raise ValueError(f"Unsafe path in ZIP archive: {decoded_name}")
+
+            zip_info.filename = decoded_name
+            zip_ref.extract(zip_info, output_root)
 
 def load_knowledge(_app_cfg, _chat_bot):
     if _app_cfg['ret'] is not None:

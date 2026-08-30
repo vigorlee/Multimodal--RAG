@@ -1,5 +1,4 @@
 
-import json
 import logging
 from typing import Any, List
 
@@ -14,6 +13,7 @@ import os
 from transformers import AutoModel, AutoProcessor, AutoImageProcessor
 
 from multi_modal_lndex.FLMR.flmr import FLMRQueryEncoderTokenizer, FLMRContextEncoderTokenizer, FLMRModelForRetrieval
+from project_config import load_project_config
 
 logger = logging.getLogger(__name__)
 
@@ -29,16 +29,7 @@ AVAILABLE_CLIP_MODELS = (
     "ViT-L/14",
     "ViT-L/14@336px",
 )
-with open('config/config.json') as user_file:
-    config = user_file.read()
-config = json.loads(config)
-# {
-#   "name": "John",
-#   "age": 50,
-#   "is_married": false,
-#   "profession": null,
-#   "hobbies": ["travelling", "photography"]
-# }
+config = load_project_config()
 DEFAULT_CLIP_MODEL = config["vis_model_path"]
 DEFAULT_EMBEDDING_MODEL = config["embedding_model_path"]
 class FLMREmbedding(MultiModalEmbedding):

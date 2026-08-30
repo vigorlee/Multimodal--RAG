@@ -1,4 +1,3 @@
-import json
 import re
 from typing import Optional, Any
 
@@ -24,17 +23,9 @@ from LLM.MobileVLM.mobilevlm.utils import disable_torch_init
 from LLM.mipha.serve.cli import load_image
 from LLM.SliME.llava.model.builder import load_pretrained_model as load_pretrained_model_LLaVAHD
 from LLM.SliME.llava.conversation import conv_templates as conv_templates_SLIME
+from project_config import load_project_config
 
-with open('config/config.json') as user_file:
-    config = user_file.read()
-config = json.loads(config)
-# {
-#   "name": "John",
-#   "age": 50,
-#   "is_married": false,
-#   "profession": null,
-#   "hobbies": ["travelling", "photography"]
-# }
+config = load_project_config()
 DEFAULT_LLM_MODEL = config["model_LLM_path"]
 
 class MobileVLM():
